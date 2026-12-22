@@ -98,7 +98,7 @@ def contains(validator, contains, instance, schema):
     min_contains = schema.get("minContains", 1)
     max_contains = schema.get("maxContains", len(instance))
 
-    contains_validator = validator.evolve(schema=contains)
+    contains_validator = validator._evolve_for_subresource(contains)
 
     for each in instance:
         if contains_validator.is_valid(each):

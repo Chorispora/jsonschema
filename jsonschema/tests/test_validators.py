@@ -2342,6 +2342,26 @@ class TestThreading(TestCase):
 
 
 class TestReferencing(TestCase):
+    def test_contains_uses_the_subschema_resource_for_references(self):
+        schema = {
+            "definitions": {"item": {"type": "string"}},
+            "contains": {
+                "$id": "https://example.com/integer-item",
+                "definitions": {"item": {"type": "integer"}},
+                "allOf": [{"$ref": "#/definitions/item"}],
+            },
+        }
+        for Validator in (
+            validators.Draft6Validator,
+            validators.Draft7Validator,
+            validators.Draft201909Validator,
+            validators.Draft202012Validator,
+        ):
+            with self.subTest(validator=Validator.__name__):
+                validator = Validator(schema)
+                self.assertTrue(validator.is_valid([1]))
+                self.assertFalse(validator.is_valid(["text"]))
+
     def test_registry_with_retrieve(self):
         def retrieve(uri):
             return DRAFT202012.create_resource({"type": "integer"})
